@@ -1,0 +1,24 @@
+# ArgoCD watches helm/booktique in this repo and keeps the cluster in sync with it (GitOps).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: booktique
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jithinjacob07/booktique-k8s.git
+    targetRevision: main
+    path: helm/booktique
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: booktique
+  syncPolicy:
+    automated:
+      prune: true # delete resources removed from Git
+      selfHeal: true # undo manual changes made with kubectl
+    syncOptions:
+      - CreateNamespace=true
