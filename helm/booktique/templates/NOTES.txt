@@ -1,0 +1,7 @@
+Booktique is deploying.
+
+1. Add this line to your hosts file (C:\Windows\System32\drivers\etc\hosts or /etc/hosts):
+     127.0.0.1 {{ .Values.ingress.host }}
+2. Open http://{{ .Values.ingress.host }}
+
+Watch the pods:  kubectl get pods -n {{ .Release.Namespace }} -w

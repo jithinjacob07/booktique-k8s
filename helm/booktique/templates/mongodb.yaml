@@ -1,0 +1,55 @@
+# Headless service gives the StatefulSet pod a stable DNS name: <release>-mongodb-0.<release>-mongodb
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "booktique.name" . }}-mongodb
+  labels:
+    {{- include "booktique.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    app: {{ include "booktique.name" . }}-mongodb
+  ports:
+    - port: 27017
+      name: mongo
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "booktique.name" . }}-mongodb
+  labels:
+    {{- include "booktique.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "booktique.name" . }}-mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "booktique.name" . }}-mongodb
+  template:
+    metadata:
+      labels:
+        app: {{ include "booktique.name" . }}-mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: {{ .Values.mongodb.image }}
+          ports:
+            - containerPort: 27017
+          resources:
+            {{- toYaml .Values.mongodb.resources | nindent 12 }}
+          readinessProbe:
+            exec:
+              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.mongodb.storage }}

@@ -1,0 +1,42 @@
+# Image tags are updated by CI on every push to main (GitOps): ArgoCD notices the
+# change in Git and rolls it out.
+image:
+  registry: ghcr.io/jithinjacob07
+  pullPolicy: IfNotPresent
+
+backend:
+  image:
+    repository: booktique-backend
+    tag: latest
+  replicas: 2
+  port: 5000
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+frontend:
+  image:
+    repository: booktique-frontend
+    tag: latest
+  replicas: 2
+  port: 8080
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+
+mongodb:
+  image: mongo:7
+  storage: 1Gi
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+ingress:
+  enabled: true
+  className: nginx
+  host: booktique.local
