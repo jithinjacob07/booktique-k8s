@@ -14,10 +14,10 @@ server {
     add_header Cache-Control "public, immutable";
   }
 
-  # In docker-compose, nginx forwards API calls to the backend container.
-  # On Kubernetes the Ingress routes /api directly to the backend service instead.
+  # Forward API calls to the backend. BACKEND_URL is filled in from an environment
+  # variable when the container starts (nginx image "templates" feature).
   location /api/ {
-    proxy_pass http://backend:5000;
+    proxy_pass ${BACKEND_URL};
     proxy_set_header Host $host;
   }
 
