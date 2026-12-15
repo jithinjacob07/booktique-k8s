@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore: ["helm/booktique/values.yaml", "**.md"]
   pull_request:
+  workflow_dispatch: # allow running the pipeline by hand from the Actions tab
 
 jobs:
   backend:
