@@ -7,7 +7,7 @@ image:
 backend:
   image:
     repository: booktique-backend
-    tag: latest
+    tag: "1394fc716bf66dd9349fc131717fe4c07d955f0e"
   replicas: 2
   port: 5000
   resources:
@@ -22,7 +22,7 @@ backend:
 frontend:
   image:
     repository: booktique-frontend
-    tag: latest
+    tag: "1394fc716bf66dd9349fc131717fe4c07d955f0e"
   replicas: 2
   port: 8080
   resources:
