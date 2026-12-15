@@ -75,7 +75,9 @@ jobs:
           REG: ghcr.io/${{ github.repository_owner }}
         run: |
           for svc in backend frontend; do
-            docker build -t $REG/booktique-$svc:$TAG -t $REG/booktique-$svc:latest ./$svc
+            # The source label links the new package to this repo, which lets GITHUB_TOKEN push to it
+            docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+              -t $REG/booktique-$svc:$TAG -t $REG/booktique-$svc:latest ./$svc
             docker push --all-tags $REG/booktique-$svc
           done
 
